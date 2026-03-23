@@ -1,0 +1,12 @@
+{
+  "name": "food-ordering-demo",
+  "version": "1.0.0",
+  "description": "Demo Food Ordering Application for Playwright Testing",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

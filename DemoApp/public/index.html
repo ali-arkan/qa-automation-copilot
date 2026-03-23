@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food Ordering System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">🍔 FoodOrder</div>
+      <nav class="nav">
+        <a href="#" data-page="menu" data-testid="nav-menu">Menu</a>
+        <div class="cart-icon" data-testid="cart-icon" onclick="showCart()">
+          🛒 <span class="cart-count" data-testid="cart-item-count">0</span>
+        </div>
+        <div class="user-section" id="userSection">
+          <button data-testid="login-nav-button" onclick="showPage('login')">Login</button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Login Page -->
+      <div id="loginPage" class="page" data-testid="login-container">
+        <div class="form-container">
+          <h2>Login</h2>
+          <div id="loginError" class="error-message" data-testid="error-message" style="display:none;"></div>
+          <div id="loginSuccess" class="success-message" data-testid="success-message" style="display:none;"></div>
+          <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input type="email" id="loginEmail" data-testid="email-input" required>
+              <span class="field-error" data-testid="email-error"></span>
+            </div>
+            <div class="form-group">
+              <label for="password">Password</label>
+              <input type="password" id="loginPassword" data-testid="password-input" required>
+              <span class="field-error" data-testid="password-error"></span>
+            </div>
+            <button type="submit" data-testid="login-button">Login</button>
+          </form>
+          <div class="form-links">
+            <a href="#" data-testid="forgot-password-link" onclick="showPage('resetPassword')">Forgot Password?</a>
+            <a href="#" data-testid="register-link" onclick="showPage('register')">Register</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Register Page -->
+      <div id="registerPage" class="page" data-testid="register-container" style="display:none;">
+        <div class="form-container">
+          <h2>Register</h2>
+          <div id="registerError" class="error-message" data-testid="error-message" style="display:none;"></div>
+          <div id="registerSuccess" class="success-message" data-testid="success-message" style="display:none;"></div>
+          <form id="registerForm" onsubmit="handleRegister(event)">
+            <div class="form-group">
+              <label for="fullName">Full Name</label>
+              <input type="text" id="fullName" data-testid="full-name-input" required>
+            </div>
+            <div class="form-group">
+              <label for="regEmail">Email</label>
+              <input type="email" id="regEmail" data-testid="email-input" required>
+            </div>
+            <div class="form-group">
+              <label for="regPassword">Password</label>
+              <input type="password" id="regPassword" data-testid="password-input" required>
+            </div>
+            <div class="form-group">
+              <label for="confirmPassword">Confirm Password</label>
+              <input type="password" id="confirmPassword" data-testid="confirm-password-input" required>
+            </div>
+            <div class="form-group">
+              <label for="phone">Phone Number</label>
+              <input type="tel" id="phone" data-testid="phone-number-input" required>
+            </div>
+            <button type="submit" data-testid="register-button">Register</button>
+          </form>
+          <div class="form-links">
+            <a href="#" onclick="showPage('login')">Already have an account? Login</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reset Password Page -->
+      <div id="resetPasswordPage" class="page" data-testid="reset-password-container" style="display:none;">
+        <div class="form-container">
+          <h2>Reset Password</h2>
+          <div id="resetSuccess" class="success-message" data-testid="success-message" style="display:none;"></div>
+          <form id="resetForm" onsubmit="handleResetPassword(event)">
+            <div class="form-group">
+              <label for="resetEmail">Email</label>
+              <input type="email" id="resetEmail" data-testid="reset-email-input" required>
+            </div>
+            <button type="submit" data-testid="send-reset-link-button">Send Reset Link</button>
+          </form>
+          <div class="form-links">
+            <a href="#" onclick="showPage('login')">Back to Login</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu Page -->
+      <div id="menuPage" class="page" data-testid="menu-container" style="display:none;">
+        <div class="menu-header">
+          <h2>Our Menu</h2>
+          <div class="search-bar">
+            <input type="text" id="searchInput" data-testid="search-input" placeholder="Search food...">
+            <button data-testid="search-button" onclick="searchItems()">Search</button>
+          </div>
+        </div>
+        
+        <!-- Categories -->
+        <div class="categories" data-testid="category-list">
+          <button class="category-item active" data-testid="category-item" data-category="all" onclick="filterByCategory('all')">All</button>
+          <button class="category-item" data-testid="category-item" data-category="Burgers" onclick="filterByCategory('Burgers')">🍔 Burgers</button>
+          <button class="category-item" data-testid="category-item" data-category="Pizza" onclick="filterByCategory('Pizza')">🍕 Pizza</button>
+          <button class="category-item" data-testid="category-item" data-category="Salads" onclick="filterByCategory('Salads')">🥗 Salads</button>
+          <button class="category-item" data-testid="category-item" data-category="Desserts" onclick="filterByCategory('Desserts')">🍰 Desserts</button>
+          <button class="category-item" data-testid="category-item" data-category="Beverages" onclick="filterByCategory('Beverages')">🥤 Beverages</button>
+        </div>
+
+        <!-- Food Items -->
+        <div class="food-items-list" data-testid="food-items-list" id="foodItemsList">
+          <!-- Items will be rendered here -->
+        </div>
+
+        <!-- Loading Spinner -->
+        <div class="loading-spinner" data-testid="loading-spinner" id="loadingSpinner" style="display:none;">
+          Loading...
+        </div>
+      </div>
+
+      <!-- Cart Page -->
+      <div id="cartPage" class="page" data-testid="cart-container" style="display:none;">
+        <h2>Your Cart</h2>
+        <div id="emptyCartMessage" class="empty-cart" data-testid="empty-cart-message" style="display:none;">
+          Your cart is empty. <a href="#" onclick="showPage('menu')">Continue shopping</a>
+        </div>
+        <div id="cartItemsContainer">
+          <!-- Cart items will be rendered here -->
+        </div>
+        <div class="cart-summary" id="cartSummary" style="display:none;">
+          <div class="coupon-section">
+            <input type="text" id="couponInput" data-testid="coupon-input" placeholder="Enter coupon code">
+            <button data-testid="apply-coupon-button" onclick="applyCoupon()">Apply</button>
+          </div>
+          <div id="couponSuccess" class="success-message" data-testid="coupon-success-message" style="display:none;"></div>
+          <div id="couponError" class="error-message" data-testid="coupon-error-message" style="display:none;"></div>
+          <div class="price-breakdown">
+            <div class="subtotal">
+              <span>Subtotal:</span>
+              <span data-testid="cart-subtotal" id="cartSubtotal">$0.00</span>
+            </div>
+            <div class="discount" id="discountRow" style="display:none;">
+              <span>Discount:</span>
+              <span data-testid="discount-amount" id="discountAmount">-$0.00</span>
+            </div>
+            <div class="total">
+              <span>Total:</span>
+              <span data-testid="cart-total-price" id="cartTotal">$0.00</span>
+            </div>
+          </div>
+          <div class="cart-actions">
+            <button data-testid="continue-shopping-button" onclick="showPage('menu')">Continue Shopping</button>
+            <button data-testid="checkout-button" onclick="showPage('checkout')" class="primary">Proceed to Checkout</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Checkout Page -->
+      <div id="checkoutPage" class="page" data-testid="checkout-container" style="display:none;">
+        <h2>Checkout</h2>
+        <div class="checkout-content">
+          <div class="checkout-form">
+            <h3>Delivery Address</h3>
+            <form id="checkoutForm" onsubmit="handleCheckout(event)">
+              <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" data-testid="delivery-name-input" required>
+              </div>
+              <div class="form-group">
+                <label>Phone</label>
+                <input type="tel" data-testid="delivery-phone-input" required>
+              </div>
+              <div class="form-group">
+                <label>Address</label>
+                <input type="text" data-testid="delivery-address-input" required>
+              </div>
+              <div class="form-group">
+                <label>City</label>
+                <input type="text" data-testid="delivery-city-input" required>
+              </div>
+              
+              <h3>Payment Method</h3>
+              <div class="payment-methods">
+                <label class="payment-option">
+                  <input type="radio" name="payment" value="upi" data-testid="payment-upi" checked>
+                  UPI
+                </label>
+                <label class="payment-option">
+                  <input type="radio" name="payment" value="card" data-testid="payment-card">
+                  Credit Card
+                </label>
+              </div>
+              
+              <div id="upiFields" class="payment-fields">
+                <div class="form-group">
+                  <label>UPI ID</label>
+                  <input type="text" data-testid="upi-id-input" placeholder="yourname@upi">
+                </div>
+              </div>
+              
+              <div id="cardFields" class="payment-fields" style="display:none;">
+                <div class="form-group">
+                  <label>Card Number</label>
+                  <input type="text" data-testid="card-number-input" placeholder="1234 5678 9012 3456">
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Expiry</label>
+                    <input type="text" data-testid="card-expiry-input" placeholder="MM/YY">
+                  </div>
+                  <div class="form-group">
+                    <label>CVV</label>
+                    <input type="text" data-testid="card-cvv-input" placeholder="123">
+                  </div>
+                </div>
+              </div>
+              
+              <button type="submit" data-testid="place-order-button" class="primary">Place Order</button>
+            </form>
+          </div>
+          
+          <div class="order-summary" data-testid="order-summary">
+            <h3>Order Summary</h3>
+            <div id="checkoutItems"></div>
+            <div class="total">
+              <span>Total:</span>
+              <span id="checkoutTotal">$0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Confirmation Page -->
+      <div id="confirmationPage" class="page" data-testid="confirmation-container" style="display:none;">
+        <div class="confirmation-content">
+          <div class="success-icon">✓</div>
+          <h2>Order Confirmed!</h2>
+          <p>Order ID: <span id="orderId" data-testid="order-id"></span></p>
+          <p>You will receive a confirmation email shortly.</p>
+          <button onclick="showPage('menu')" data-testid="continue-shopping-button">Continue Shopping</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Success Toast -->
+    <div id="successToast" class="toast" data-testid="success-toast" style="display:none;">
+      Item added to cart
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
